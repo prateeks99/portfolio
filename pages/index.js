@@ -1,46 +1,58 @@
+import { useEffect, useState } from 'react'
 import Head from 'next/head'
-import styles from '../styles/Home.module.css'
-import Navbar from '../components/navbar'
-import SocialIcons from '../components/SocialIcons'
+import { basePath } from '../lib/basePath'
+import Nav from '../components/Nav'
+import Hero from '../components/Hero'
+import About from '../components/About'
+import Experience from '../components/Experience'
+import Projects from '../components/Projects'
+import Skills from '../components/Skills'
+import Contact from '../components/Contact'
+import Footer from '../components/Footer'
+import useReveal from '../hooks/useReveal'
 
 export default function Home() {
+  const [theme, setTheme] = useState('light')
+
+  useEffect(() => {
+    const current = document.documentElement.getAttribute('data-theme') || 'light'
+    setTheme(current)
+  }, [])
+
+  useReveal()
+
+  const toggleTheme = () => {
+    setTheme((prev) => {
+      const next = prev === 'dark' ? 'light' : 'dark'
+      document.documentElement.setAttribute('data-theme', next)
+      try {
+        localStorage.setItem('theme', next)
+      } catch (e) {
+        // ignore
+      }
+      return next
+    })
+  }
+
   return (
-    <div>
-      <Navbar />
-      <div className={styles.page}>
-        <Head>
-          <title>Prateek Saxena</title>
-          <link rel="icon" href="/icon.ico" />
-        </Head>
+    <>
+      <Head>
+        <title>Prateek Saxena</title>
+        <meta
+          name="description"
+          content="Prateek Saxena — Software Engineer building AI-native database systems."
+        />
+        <link rel="icon" href={`${basePath}/icon.ico`} />
+      </Head>
 
-        <div className={styles.hero}>
-          <h1 className={styles.name}>Prateek Saxena</h1>
-          <p className={styles.bio}>
-            Member of Technical Staff at Oracle, where I build AI/ML developer tooling
-            and cloud database infrastructure. Previously at Citrix on high-availability
-            NetScaler systems.
-          </p>
-
-          <a
-            href="https://drive.google.com/file/d/137UnmyOBw-iMib3hu03a6xkBgF6xWtLS/view?usp=sharing"
-            target="_blank"
-            rel="noopener noreferrer"
-            className={styles.resumeLink}
-          >
-            resume.pdf
-          </a>
-
-          <SocialIcons links={[
-            { icon: 'github', url: 'https://github.com/prateeks99' },
-            { icon: 'linkedin', url: 'https://www.linkedin.com/in/prateeks99/' },
-            { icon: 'email', url: 'mailto:prateeksaxena1999@gmail.com' },
-          ]} />
-        </div>
-
-        <div className={styles.footer}>
-          <p className={styles.footerText}>&copy; 2026</p>
-        </div>
-      </div>
-    </div>
+      <Nav theme={theme} onToggleTheme={toggleTheme} />
+      <Hero />
+      <About />
+      <Experience />
+      <Projects />
+      <Skills />
+      <Contact />
+      <Footer />
+    </>
   )
 }
